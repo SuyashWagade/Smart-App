@@ -1,0 +1,102 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BiomedicalWasteCategories",
+  "description": "Single source of truth for biomedical waste categories used by firmware, edge AI, cloud backend, and mobile app.",
+  "version": "1.0.0",
+  "categories": [
+    {
+      "id": 0,
+      "code": "YELLOW",
+      "name": "Infectious Waste",
+      "color_hex": "#EAB308",
+      "color_name": "Yellow",
+      "gate_angle_deg": 0,
+      "description": "Soiled and contaminated anatomical, clinical, and infectious materials.",
+      "items": [
+        "used syringes without needle",
+        "bloody cotton",
+        "contaminated dressings",
+        "used gloves",
+        "IV sets",
+        "blood bags",
+        "gauze swabs",
+        "soiled plaster casts",
+        "blood-stained linen"
+      ],
+      "hazard_level": "BIOHAZARD_HIGH",
+      "treatment_method": "Incineration or Plasma Pyrolysis / Deep burial",
+      "container_type": "Yellow non-chlorinated plastic bag / rigid container"
+    },
+    {
+      "id": 1,
+      "code": "RED",
+      "name": "Pathological Waste",
+      "color_hex": "#EF4444",
+      "color_name": "Red",
+      "gate_angle_deg": 90,
+      "description": "Human and animal tissues, organs, specimen samples, and surgical anatomical waste.",
+      "items": [
+        "tissues",
+        "organs",
+        "specimen samples",
+        "body parts",
+        "placenta",
+        "anatomical waste",
+        "tissue in formalin",
+        "histopathology specimens",
+        "biopsy samples"
+      ],
+      "hazard_level": "BIOHAZARD_CRITICAL",
+      "treatment_method": "Autoclaving followed by shredding / Incineration",
+      "container_type": "Red leak-proof biohazard plastic bag / container"
+    },
+    {
+      "id": 2,
+      "code": "WHITE",
+      "name": "Sharps Waste",
+      "color_hex": "#F8FAFC",
+      "color_name": "Translucent White",
+      "gate_angle_deg": 180,
+      "description": "Puncturing and cutting surgical tools and sharp contaminated devices.",
+      "items": [
+        "needles",
+        "scalpel blades",
+        "lancets",
+        "broken glass",
+        "IV cannulas",
+        "suture needles",
+        "blades",
+        "trocars",
+        "glass slides",
+        "contaminated vials"
+      ],
+      "hazard_level": "PHYSICAL_AND_BIOHAZARD_EXTREME",
+      "treatment_method": "Autoclaving / Dry Heat Sterilization followed by shredding / encapsulation",
+      "container_type": "Puncture-proof, tamper-proof, leak-proof white translucent rigid container"
+    },
+    {
+      "id": 3,
+      "code": "BLUE",
+      "name": "Pharmaceutical Waste",
+      "color_hex": "#3B82F6",
+      "color_name": "Blue",
+      "gate_angle_deg": 270,
+      "description": "Expired medicines, discarded pharmaceuticals, glass vials, and cytotoxic substances.",
+      "items": [
+        "expired medicines",
+        "vials and ampoules",
+        "ointments",
+        "liquid medicines",
+        "chemotherapy waste",
+        "antibiotic bottles",
+        "discarded tablets",
+        "cytotoxic drugs",
+        "blister packs"
+      ],
+      "hazard_level": "CHEMICAL_TOXICITY",
+      "treatment_method": "High-temperature incineration (>1200C) / Encapsulation / Inactivation",
+      "container_type": "Cardboard box with blue marking / Blue puncture-resistant container"
+    }
+  ]
+}
+

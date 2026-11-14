@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "RobotCommandPayload",
+  "description": "Control command dispatched from Cloud API / Android app to the mobile robot via MQTT / Serial.",
+  "type": "object",
+  "required": [
+    "command_id",
+    "device_id",
+    "action",
+    "timestamp"
+  ],
+  "properties": {
+    "command_id": {
+      "type": "string",
+      "format": "uuid",
+      "example": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+    },
+    "device_id": {
+      "type": "string",
+      "example": "ROBOT-MED-01"
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "START",
+        "STOP",
+        "RETURN_TO_BASE",
+        "EMERGENCY_STOP",
+        "RECALIBRATE",
+        "MANUAL_SEGREGATE",
+        "SET_TARGET_WARD"
+      ]
+    },
+    "issued_by": {
+      "type": "string",
+      "example": "nurse_station_operator_04"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "example": "2026-11-12T10:31:00Z"
+    },
+    "payload": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "enum": ["YELLOW", "RED", "WHITE", "BLUE"]
+        },
+        "target_ward": {
+          "type": "string",
+          "example": "OT-Complex-3"
+        },
+        "speed_factor": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1.0,
+          "default": 0.5
+        },
+        "tare_bins": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  }
+}
+

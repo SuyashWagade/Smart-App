@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Medical Waste Management - Operations Dashboard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .bin-yellow { background-color: #FEF9C3; border-color: #EAB308; color: #854D0E; }
+    .bin-red { background-color: #FEE2E2; border-color: #EF4444; color: #991B1B; }
+    .bin-white { background-color: #F8FAFC; border-color: #94A3B8; color: #1E293B; }
+    .bin-blue { background-color: #DBEAFE; border-color: #3B82F6; color: #1E40AF; }
+    #map { height: 280px; width: 100%; border-radius: 0.75rem; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-slate-800/80 backdrop-blur border-b border-slate-700 sticky top-0 z-50 px-6 py-4">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="p-2 bg-blue-600 rounded-lg shadow-lg shadow-blue-500/20">
+          <i data-lucide="shield-alert" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-white tracking-wide">SMART MED-WASTE ROBOTICS</h1>
+          <p class="text-xs text-slate-400">Point-of-Care Segregation & Audit System</p>
+        </div>
+      </div>
+
+      <!-- Live Status Indicators -->
+      <div class="flex items-center gap-4 text-sm">
+        <div class="flex items-center space-x-2 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-700">
+          <span class="text-slate-400">Unit:</span>
+          <span id="unit-id" class="font-semibold text-blue-400">ROBOT-MED-01</span>
+        </div>
+
+        <div class="flex items-center space-x-2 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-700">
+          <span class="text-slate-400">Status:</span>
+          <span id="status-badge" class="px-2 py-0.5 rounded text-xs font-bold bg-green-500/20 text-green-400 border border-green-500/40">ONLINE</span>
+        </div>
+
+        <div class="flex items-center space-x-2 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-700">
+          <span class="text-slate-400">State:</span>
+          <span id="robot-state" class="font-mono font-bold text-amber-400">IDLE</span>
+        </div>
+
+        <div class="flex items-center space-x-2 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-700">
+          <i data-lucide="battery-charging" class="w-4 h-4 text-emerald-400"></i>
+          <span id="battery-pct" class="font-bold text-emerald-400">95%</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Dashboard -->
+  <main class="max-w-7xl mx-auto px-6 py-6 space-y-6">
+
+    <!-- Active Alert Banner (Hidden by default, shown on critical alarms) -->
+    <div id="alarm-banner" class="hidden bg-rose-600 text-white px-4 py-3 rounded-xl shadow-lg shadow-rose-600/30 flex items-center justify-between animate-pulse">
+      <div class="flex items-center space-x-3">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        <div>
+          <span class="font-bold text-sm tracking-wide">CRITICAL SAFETY INTERLOCK:</span>
+          <span id="alarm-message" class="text-sm ml-2">Bin WHITE (Sharps) reached 92% capacity. Robot movement halted.</span>
+        </div>
+      </div>
+      <button onclick="dismissAlert()" class="text-xs bg-rose-800 hover:bg-rose-900 text-white font-semibold px-3 py-1.5 rounded-lg border border-rose-400">
+        Acknowledge
+      </button>
+    </div>
+
+    <!-- 4 Bins Status Cards Grid -->
+    <div>
+      <h2 class="text-base font-semibold text-slate-300 mb-3 flex items-center gap-2">
+        <i data-lucide="trash-2" class="w-4 h-4 text-blue-400"></i>
+        Real-Time Segregated Waste Bins (Continuous Level & Load Cells)
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+
+        <!-- 1. YELLOW: Infectious -->
+        <div class="p-5 rounded-2xl border-2 bin-yellow shadow-lg transition-all hover:scale-[1.02]">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="text-xs font-black uppercase tracking-wider text-yellow-800 bg-yellow-200/80 px-2 py-0.5 rounded">Category 1</span>
+              <h3 class="text-xl font-black text-yellow-900 mt-1">YELLOW</h3>
+              <p class="text-xs text-yellow-700 font-medium">Infectious & Soiled</p>
+            </div>
+            <span id="status-YELLOW" class="text-xs font-bold px-2 py-1 rounded bg-yellow-300/80 text-yellow-900">OK</span>
+          </div>
+          <div class="mt-4 space-y-2">
+            <div class="flex justify-between text-xs font-bold text-yellow-900">
+              <span>Ultrasonic Level:</span>
+              <span id="lvl-YELLOW" class="text-sm">24%</span>
+            </div>
+            <div class="w-full bg-yellow-200 rounded-full h-3 overflow-hidden">
+              <div id="bar-YELLOW" class="bg-yellow-500 h-3 rounded-full transition-all duration-500" style="width: 24%"></div>
+            </div>
+            <div class="flex justify-between text-xs text-yellow-800 font-semibold pt-1">
+              <span>Weight (HX711):</span>
+              <span id="wt-YELLOW" class="text-sm font-bold text-yellow-900">0.85 kg</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. RED: Pathological -->
+        <div class="p-5 rounded-2xl border-2 bin-red shadow-lg transition-all hover:scale-[1.02]">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="text-xs font-black uppercase tracking-wider text-red-800 bg-red-200/80 px-2 py-0.5 rounded">Category 2</span>
+              <h3 class="text-xl font-black text-red-900 mt-1">RED</h3>
+              <p class="text-xs text-red-700 font-medium">Pathological / Anatomical</p>
+            </div>
+            <span id="status-RED" class="text-xs font-bold px-2 py-1 rounded bg-red-300/80 text-red-900">OK</span>
+          </div>
+          <div class="mt-4 space-y-2">
+            <div class="flex justify-between text-xs font-bold text-red-900">
+              <span>Ultrasonic Level:</span>
+              <span id="lvl-RED" class="text-sm">18%</span>
+            </div>
+            <div class="w-full bg-red-200 rounded-full h-3 overflow-hidden">
+              <div id="bar-RED" class="bg-red-500 h-3 rounded-full transition-all duration-500" style="width: 18%"></div>
+            </div>
+            <div class="flex justify-between text-xs text-red-800 font-semibold pt-1">
+              <span>Weight (HX711):</span>
+              <span id="wt-RED" class="text-sm font-bold text-red-900">0.42 kg</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. WHITE: Sharps -->
+        <div class="p-5 rounded-2xl border-2 bin-white shadow-lg transition-all hover:scale-[1.02]">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="text-xs font-black uppercase tracking-wider text-slate-700 bg-slate-200 px-2 py-0.5 rounded">Category 3</span>
+              <h3 class="text-xl font-black text-slate-900 mt-1">WHITE</h3>
+              <p class="text-xs text-slate-600 font-medium">Sharps & Needles (Rigid)</p>
+            </div>
+            <span id="status-WHITE" class="text-xs font-bold px-2 py-1 rounded bg-slate-200 text-slate-900">OK</span>
+          </div>
+          <div class="mt-4 space-y-2">
+            <div class="flex justify-between text-xs font-bold text-slate-900">
+              <span>Ultrasonic Level:</span>
+              <span id="lvl-WHITE" class="text-sm">45%</span>
+            </div>
+            <div class="w-full bg-slate-300 rounded-full h-3 overflow-hidden">
+              <div id="bar-WHITE" class="bg-slate-700 h-3 rounded-full transition-all duration-500" style="width: 45%"></div>
+            </div>
+            <div class="flex justify-between text-xs text-slate-700 font-semibold pt-1">
+              <span>Weight (HX711):</span>
+              <span id="wt-WHITE" class="text-sm font-bold text-slate-900">1.60 kg</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. BLUE: Pharmaceutical -->
+        <div class="p-5 rounded-2xl border-2 bin-blue shadow-lg transition-all hover:scale-[1.02]">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="text-xs font-black uppercase tracking-wider text-blue-800 bg-blue-200/80 px-2 py-0.5 rounded">Category 4</span>
+              <h3 class="text-xl font-black text-blue-900 mt-1">BLUE</h3>
+              <p class="text-xs text-blue-700 font-medium">Pharmaceutical & Vials</p>
+            </div>
+            <span id="status-BLUE" class="text-xs font-bold px-2 py-1 rounded bg-blue-300/80 text-blue-900">OK</span>
+          </div>
+          <div class="mt-4 space-y-2">
+            <div class="flex justify-between text-xs font-bold text-blue-900">
+              <span>Ultrasonic Level:</span>
+              <span id="lvl-BLUE" class="text-sm">32%</span>
+            </div>
+            <div class="w-full bg-blue-200 rounded-full h-3 overflow-hidden">
+              <div id="bar-BLUE" class="bg-blue-600 h-3 rounded-full transition-all duration-500" style="width: 32%"></div>
+            </div>
+            <div class="flex justify-between text-xs text-blue-800 font-semibold pt-1">
+              <span>Weight (HX711):</span>
+              <span id="wt-BLUE" class="text-sm font-bold text-blue-900">1.10 kg</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Map, Teleoperation & Analytics Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+      <!-- Column 1 & 2: Live GPS Tracking & Teleoperation -->
+      <div class="lg:col-span-2 space-y-6">
+        
+        <!-- Live GPS & Ward Location -->
+        <div class="bg-slate-800 rounded-2xl p-5 border border-slate-700 shadow-xl">
+          <div class="flex justify-between items-center mb-3">
+            <h3 class="font-bold text-white flex items-center gap-2">
+              <i data-lucide="map-pin" class="w-4 h-4 text-emerald-400"></i>
+              Live Vehicle GPS & Ward Positioning
+            </h3>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-700 text-slate-300" id="current-ward-label">Ward: ICU Complex B</span>
+          </div>
+          <div id="map"></div>
+          <div class="mt-3 flex justify-between text-xs text-slate-400 font-mono">
+            <span>Lat: <strong id="val-lat" class="text-slate-200">12.971598</strong></span>
+            <span>Lon: <strong id="val-lon" class="text-slate-200">77.594566</strong></span>
+            <span>Speed: <strong id="val-spd" class="text-slate-200">0.3 m/s</strong></span>
+          </div>
+        </div>
+
+        <!-- Teleoperation Command Center -->
+        <div class="bg-slate-800 rounded-2xl p-5 border border-slate-700 shadow-xl">
+          <h3 class="font-bold text-white mb-3 flex items-center gap-2">
+            <i data-lucide="radio" class="w-4 h-4 text-indigo-400"></i>
+            Teleoperation & Remote Command Dispatch
+          </h3>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <button onclick="sendCommand('START')" class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-xl shadow transition">
+              <i data-lucide="play" class="w-4 h-4"></i> START
+            </button>
+            <button onclick="sendCommand('STOP')" class="flex items-center justify-center gap-2 bg-amber-600 hover:bg-amber-500 text-white font-bold py-2.5 px-4 rounded-xl shadow transition">
+              <i data-lucide="square" class="w-4 h-4"></i> HALT
+            </button>
+            <button onclick="sendCommand('RETURN_TO_BASE')" class="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-4 rounded-xl shadow transition">
+              <i data-lucide="home" class="w-4 h-4"></i> RETURN
+            </button>
+            <button onclick="sendCommand('EMERGENCY_STOP')" class="flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-500 text-white font-bold py-2.5 px-4 rounded-xl shadow transition">
+              <i data-lucide="alert-octagon" class="w-4 h-4"></i> E-STOP
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Column 3: Daily Analytics & Waste Log Feed -->
+      <div class="space-y-6">
+
+        <!-- Category Distribution Chart -->
+        <div class="bg-slate-800 rounded-2xl p-5 border border-slate-700 shadow-xl">
+          <div class="flex justify-between items-center mb-2">
+            <h3 class="font-bold text-white text-sm flex items-center gap-2">
+              <i data-lucide="pie-chart" class="w-4 h-4 text-cyan-400"></i>
+              Waste Weight Distribution
+            </h3>
+            <a href="/api/v1/waste-logs/export/pdf" target="_blank" class="text-xs text-blue-400 hover:underline">Export PDF</a>
+          </div>
+          <div class="h-48 flex items-center justify-center">
+            <canvas id="weightChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Recent Audit Log Stream -->
+        <div class="bg-slate-800 rounded-2xl p-5 border border-slate-700 shadow-xl">
+          <div class="flex justify-between items-center mb-3">
+            <h3 class="font-bold text-white text-sm flex items-center gap-2">
+              <i data-lucide="file-text" class="w-4 h-4 text-purple-400"></i>
+              Live Collection Audit Log
+            </h3>
+            <a href="/api/v1/waste-logs/export/csv" target="_blank" class="text-xs text-blue-400 hover:underline">Export CSV</a>
+          </div>
+          <div id="audit-log-list" class="space-y-2 text-xs overflow-y-auto max-h-56">
+            <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-700 flex justify-between items-center">
+              <div>
+                <span class="font-bold text-yellow-400">YELLOW</span>
+                <span class="text-slate-400 ml-1">0.18 kg &bull; ICU Ward B</span>
+              </div>
+              <span class="text-slate-500 text-[10px]">Just now</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- JavaScript WebSocket & Dashboard Logic -->
+  <script>
+    lucide.createIcons();
+
+    // Leaflet GPS Map Setup
+    const map = L.map('map').setView([12.971598, 77.594566], 17);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    const robotMarker = L.circleMarker([12.971598, 77.594566], {
+      color: '#3B82F6',
+      fillColor: '#60A5FA',
+      fillOpacity: 0.9,
+      radius: 10
+    }).addTo(map).bindPopup("<b>ROBOT-MED-01</b><br>Autonomous Medical Waste Collector");
+
+    // Chart.js Category Distribution
+    const ctx = document.getElementById('weightChart').getContext('2d');
+    const weightChart = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Yellow (Infectious)', 'Red (Pathological)', 'White (Sharps)', 'Blue (Pharma)'],
+        datasets: [{
+          data: [0.85, 0.42, 1.60, 1.10],
+          backgroundColor: ['#EAB308', '#EF4444', '#94A3B8', '#3B82F6'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { color: '#94A3B8', boxWidth: 12, font: { size: 10 } } }
+        }
+      }
+    });
+
+    // WebSocket Real-Time Connection
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${protocol}//${window.location.host}/ws/live/ROBOT-MED-01`;
+    let socket;
+
+    function connectWebSocket() {
+      socket = new WebSocket(wsUrl);
+
+      socket.onopen = () => {
+        document.getElementById('status-badge').innerText = 'ONLINE';
+        document.getElementById('status-badge').className = 'px-2 py-0.5 rounded text-xs font-bold bg-green-500/20 text-green-400 border border-green-500/40';
+      };
+
+      socket.onmessage = (event) => {
+        try {
+          const msg = JSON.parse(event.data);
+          if (msg.type === 'TELEMETRY') {
+            updateTelemetry(msg);
+          } else if (msg.type === 'ALERT') {
+            showAlert(msg.message);
+          } else if (msg.type === 'WASTE_EVENT') {
+            addWasteEventLog(msg);
+          }
+        } catch(err) {
+          console.error("WS Parse Error", err);
+        }
+      };
+
+      socket.onclose = () => {
+        document.getElementById('status-badge').innerText = 'RECONNECTING';
+        document.getElementById('status-badge').className = 'px-2 py-0.5 rounded text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/40';
+        setTimeout(connectWebSocket, 3000);
+      };
+    }
+
+    function updateTelemetry(t) {
+      document.getElementById('robot-state').innerText = t.state;
+      document.getElementById('battery-pct').innerText = `${Math.round(t.battery_pct)}%`;
+      document.getElementById('val-lat').innerText = t.lat.toFixed(6);
+      document.getElementById('val-lon').innerText = t.lon.toFixed(6);
+      document.getElementById('val-spd').innerText = `${t.speed_mps.toFixed(1)} m/s`;
+
+      robotMarker.setLatLng([t.lat, t.lon]);
+
+      if (t.bins) {
+        let chartData = [];
+        t.bins.forEach(b => {
+          const cat = b.category;
+          const lvl = Math.round(b.level_pct);
+          const wt = b.weight_kg.toFixed(2);
+
+          const lvlElem = document.getElementById(`lvl-${cat}`);
+          const wtElem = document.getElementById(`wt-${cat}`);
+          const barElem = document.getElementById(`bar-${cat}`);
+          const statusElem = document.getElementById(`status-${cat}`);
+
+          if (lvlElem) lvlElem.innerText = `${lvl}%`;
+          if (wtElem) wtElem.innerText = `${wt} kg`;
+          if (barElem) barElem.style.width = `${lvl}%`;
+
+          if (statusElem) {
+            if (lvl >= 90) {
+              statusElem.innerText = 'FULL';
+              statusElem.className = 'text-xs font-bold px-2 py-1 rounded bg-rose-600 text-white animate-pulse';
+            } else if (lvl >= 75) {
+              statusElem.innerText = 'WARNING';
+              statusElem.className = 'text-xs font-bold px-2 py-1 rounded bg-amber-500 text-slate-900';
+            } else {
+              statusElem.innerText = 'OK';
+            }
+          }
+          chartData.push(parseFloat(wt));
+        });
+        if (chartData.length === 4) {
+          weightChart.data.datasets[0].data = chartData;
+          weightChart.update();
+        }
+      }
+    }
+
+    function showAlert(msg) {
+      const banner = document.getElementById('alarm-banner');
+      document.getElementById('alarm-message').innerText = msg;
+      banner.classList.remove('hidden');
+    }
+
+    function dismissAlert() {
+      document.getElementById('alarm-banner').classList.add('hidden');
+    }
+
+    function addWasteEventLog(ev) {
+      const list = document.getElementById('audit-log-list');
+      const item = document.createElement('div');
+      item.className = 'p-2.5 rounded-lg bg-slate-900 border border-slate-700 flex justify-between items-center';
+      item.innerHTML = `
+        <div>
+          <span class="font-bold text-blue-400">${ev.category}</span>
+          <span class="text-slate-400 ml-1">${ev.weight_kg.toFixed(2)} kg &bull; ${ev.ward || 'General'}</span>
+        </div>
+        <span class="text-slate-500 text-[10px]">${new Date().toLocaleTimeString()}</span>
+      `;
+      list.prepend(item);
+    }
+
+    async function sendCommand(action) {
+      try {
+        const res = await fetch('/api/v1/devices/ROBOT-MED-01/commands', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: action })
+        });
+        const data = await res.json();
+        console.log("Command dispatched:", data);
+      } catch(e) {
+        console.error("Error sending command", e);
+      }
+    }
+
+    connectWebSocket();
+  </script>
+</body>
+</html>
+
