@@ -1,10 +1,28 @@
-version: '3.8'
+version: '3.9'
 
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: medwaste-postgres
+    environment:
+      POSTGRES_USER: medwaste
+      POSTGRES_PASSWORD: medwaste2026
+      POSTGRES_DB: medwaste_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - medwaste-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medwaste -d medwaste_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   mosquitto:
     image: eclipse-mosquitto:2.0
     container_name: medwaste-mosquitto
-    restart: unless-stopped
     ports:
       - "1883:1883"
       - "9001:9001"
@@ -14,52 +32,40 @@ services:
     networks:
       - medwaste-net
 
-  postgres:
-    image: postgres:15-alpine
-    container_name: medwaste-postgres
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: medwaste_user
-      POSTGRES_PASSWORD: medwaste_pass
-      POSTGRES_DB: medwaste_db
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    networks:
-      - medwaste-net
-
   backend:
     build:
-      context: .
-      dockerfile: backend/Dockerfile
+      context: ./backend
+      dockerfile: Dockerfile
     container_name: medwaste-backend
-    restart: unless-stopped
     depends_on:
-      - mosquitto
-      - postgres
+      postgres:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
     environment:
-      - ENV=production
-      - DATABASE_URL=postgresql+asyncpg://medwaste_user:medwaste_pass@postgres:5432/medwaste_db
-      - MQTT_BROKER_HOST=mosquitto
-      - MQTT_BROKER_PORT=1883
-      - SECRET_KEY=prod_medical_waste_secret_jwt_key_9837429183
-      - THRESHOLD_BIN_FULL_PCT=90.0
-      - THRESHOLD_BIN_WEIGHT_LIMIT_KG=15.0
-      - THRESHOLD_LOW_BATTERY_PCT=20.0
+      DATABASE_URL: postgresql://medwaste:medwaste2026@postgres:5432/medwaste_db
+      JWT_SECRET: medwaste_prod_secret_2026
+      MQTT_BROKER_URL: mqtt://mosquitto:1883
+      PORT: 8000
+      NODE_ENV: production
     ports:
       - "8000:8000"
-    volumes:
-      - ./backend:/app/backend
-      - ./shared:/app/shared
+    networks:
+      - medwaste-net
+    restart: unless-stopped
+
+  adminer:
+    image: adminer
+    container_name: medwaste-adminer
+    ports:
+      - "8080:8080"
     networks:
       - medwaste-net
 
 volumes:
-  mosquitto_data:
   postgres_data:
+  mosquitto_data:
 
 networks:
   medwaste-net:
     driver: bridge
-

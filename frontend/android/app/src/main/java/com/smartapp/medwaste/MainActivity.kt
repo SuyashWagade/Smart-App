@@ -6,7 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -51,6 +51,9 @@ class MainActivity : ComponentActivity() {
                                 title = { Text("Smart Med-Waste Robot", color = Color.White) },
                                 colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfaceDark),
                                 actions = {
+                                    IconButton(onClick = { navController.navigate(Screen.About.route) }) {
+                                        Icon(Icons.Default.Info, contentDescription = "About Project", tint = Color.White)
+                                    }
                                     IconButton(onClick = { navController.navigate(Screen.Settings.route) }) {
                                         Icon(Icons.Default.Settings, contentDescription = "Settings", tint = Color.White)
                                     }
@@ -106,6 +109,7 @@ class MainActivity : ComponentActivity() {
                         composable(Screen.Alerts.route) { AlertsScreen() }
                         composable(Screen.RemoteControl.route) { RemoteControlScreen() }
                         composable(Screen.Reports.route) { ReportsScreen() }
+                        composable(Screen.About.route) { AboutScreen() }
                         composable(Screen.Settings.route) {
                             SettingsScreen(onLogout = {
                                 navController.navigate(Screen.Login.route) {

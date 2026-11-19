@@ -1,0 +1,72 @@
+{
+  "expo": {
+    "name": "Smart MedWaste",
+    "slug": "smart-medwaste",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#111827"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.smartmedwaste.mobile",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Camera is required to capture waste images for AI classification.",
+        "NSLocationWhenInUseUsageDescription": "Location is used to track collection vehicles.",
+        "NSPhotoLibraryUsageDescription": "Photo library access is needed to pick waste images."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#111827"
+      },
+      "package": "com.smartmedwaste.mobile",
+      "permissions": [
+        "CAMERA",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "RECEIVE_BOOT_COMPLETED",
+        "VIBRATE"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Smart MedWaste to access your camera."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#10B981"
+        }
+      ],
+      "expo-document-picker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "The app needs access to your photos."
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "smart-medwaste-2026"
+      }
+    }
+  }
+}

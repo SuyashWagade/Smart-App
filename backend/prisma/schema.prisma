@@ -1,0 +1,224 @@
+# Prisma Schema - Medical Waste Management System
+# Supports SQLite (dev) and PostgreSQL (prod)
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  email        String   @unique
+  passwordHash String
+  role         String   @default("Handler") // Admin | Supervisor | Handler | Auditor
+  fullName     String?
+  phone        String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tasks      CollectionTask[]
+  auditLogs  AuditLog[]
+  manifests  Manifest[]
+}
+
+model Ward {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  code        String   @unique
+  floor       String?
+  building    String?
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  bins        Bin[]
+  tasks       CollectionTask[]
+  records     WasteRecord[]
+}
+
+model Bin {
+  id           String   @id @default(uuid())
+  binCode      String   @unique
+  category     String   // Yellow | Red | White | Blue
+  wardId       String?
+  ward         Ward?    @relation(fields: [wardId], references: [id])
+  location     String?
+  fillLevel    Float    @default(0)
+  weight       Float    @default(0)
+  capacity     Float    @default(60)
+  batteryLevel Float?
+  temperature  Float?
+  isActive     Boolean  @default(true)
+  isMobile     Boolean  @default(false)
+  lastSeen     DateTime?
+  lat          Float?
+  lng          Float?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  alerts       Alert[]
+  records      WasteRecord[]
+  detections   Detection[]
+}
+
+model Vehicle {
+  id           String   @id @default(uuid())
+  vehicleCode  String   @unique
+  model        String?
+  batteryLevel Float    @default(100)
+  status       String   @default("idle") // idle | collecting | charging | maintenance | offline
+  lat          Float?
+  lng          Float?
+  speed        Float?
+  heading      Float?
+  lastSeen     DateTime?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  devices      Device[]
+  tasks        CollectionTask[]
+  detections   Detection[]
+  alerts       Alert[]
+}
+
+model Device {
+  id          String   @id @default(uuid())
+  deviceCode  String   @unique
+  type        String   // sensor | camera | gps | controller
+  vehicleId   String?
+  vehicle     Vehicle? @relation(fields: [vehicleId], references: [id])
+  firmwareVer String?
+  status      String   @default("online") // online | offline | error
+  lastSeen    DateTime?
+  metadata    String?  // JSON string for SQLite compat
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  alerts      Alert[]
+}
+
+model Detection {
+  id            String   @id @default(uuid())
+  vehicleId     String?
+  vehicle       Vehicle? @relation(fields: [vehicleId], references: [id])
+  binId         String?
+  bin           Bin?     @relation(fields: [binId], references: [id])
+  wasteClass    String   // sharps | infectious | pharmaceutical | chemical | general
+  confidence    Float
+  imageUrl      String?
+  expectedClass String?
+  isCorrect     Boolean?
+  rawPayload    String?  // JSON string
+  detectedAt    DateTime @default(now())
+  createdAt     DateTime @default(now())
+}
+
+model CollectionTask {
+  id          String    @id @default(uuid())
+  taskCode    String    @unique @default(uuid())
+  status      String    @default("pending") // pending | in-progress | completed | cancelled
+  priority    String    @default("normal") // low | normal | high | urgent
+  wardId      String?
+  ward        Ward?     @relation(fields: [wardId], references: [id])
+  vehicleId   String?
+  vehicle     Vehicle?  @relation(fields: [vehicleId], references: [id])
+  assignedTo  String?
+  user        User?     @relation(fields: [assignedTo], references: [id])
+  notes       String?
+  scheduledAt DateTime?
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  records     WasteRecord[]
+}
+
+model WasteRecord {
+  id         String    @id @default(uuid())
+  recordCode String    @unique @default(uuid())
+  taskId     String?
+  task       CollectionTask? @relation(fields: [taskId], references: [id])
+  binId      String?
+  bin        Bin?      @relation(fields: [binId], references: [id])
+  wardId     String?
+  ward       Ward?     @relation(fields: [wardId], references: [id])
+  category   String    // Yellow | Red | White | Blue
+  weightKg   Float
+  volumeL    Float?
+  handledBy  String?
+  collectedAt DateTime @default(now())
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  manifestItems ManifestItem[]
+}
+
+model Manifest {
+  id           String    @id @default(uuid())
+  manifestCode String    @unique @default(uuid())
+  status       String    @default("draft") // draft | submitted | approved | rejected
+  generatedBy  String?
+  user         User?     @relation(fields: [generatedBy], references: [id])
+  fromDate     DateTime
+  toDate       DateTime
+  totalWeight  Float     @default(0)
+  notes        String?
+  submittedAt  DateTime?
+  approvedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  items        ManifestItem[]
+}
+
+model ManifestItem {
+  id         String      @id @default(uuid())
+  manifestId String
+  manifest   Manifest    @relation(fields: [manifestId], references: [id], onDelete: Cascade)
+  recordId   String
+  record     WasteRecord @relation(fields: [recordId], references: [id])
+  createdAt  DateTime    @default(now())
+}
+
+model Alert {
+  id           String    @id @default(uuid())
+  type         String    // bin_full | wrong_category | low_battery | device_offline | system
+  severity     String    @default("medium") // low | medium | high | critical
+  status       String    @default("open") // open | acknowledged | resolved
+  message      String
+  binId        String?
+  bin          Bin?      @relation(fields: [binId], references: [id])
+  vehicleId    String?
+  vehicle      Vehicle?  @relation(fields: [vehicleId], references: [id])
+  deviceId     String?
+  device       Device?   @relation(fields: [deviceId], references: [id])
+  metadata     String?   // JSON string
+  acknowledgedAt DateTime?
+  resolvedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id])
+  action     String
+  resource   String
+  resourceId String?
+  oldValue   String?  // JSON string
+  newValue   String?  // JSON string
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+}
+

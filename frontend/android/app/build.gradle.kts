@@ -21,9 +21,9 @@ android {
             useSupportLibrary = true
         }
 
-        // Default Backend URL: 10.0.2.2 connects to host from standard Android Emulator
-        buildConfigField("String", "DEFAULT_SERVER_URL", "\"http://10.0.2.2:8000/\"")
-        buildConfigField("String", "DEFAULT_WS_URL", "\"ws://10.0.2.2:8000/ws/live/\"")
+        // Default Backend URL: 127.0.0.1 connects to host via ADB reverse over USB debugging
+        buildConfigField("String", "DEFAULT_SERVER_URL", "\"http://127.0.0.1:8000/\"")
+        buildConfigField("String", "DEFAULT_WS_URL", "\"ws://127.0.0.1:8000/ws/live/\"")
         buildConfigField("String", "DEFAULT_ESP32_CAM_URL", "\"http://192.168.1.150/\"")
     }
 

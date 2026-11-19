@@ -14,9 +14,10 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector?
     object RemoteControl : Screen("remote_control", "Teleoperation", Icons.Default.Gamepad)
     object Reports : Screen("reports", "Reports", Icons.Default.Analytics)
     object Settings : Screen("settings", "Settings", Icons.Default.Settings)
+    object About : Screen("about", "About Project", Icons.Default.Info)
 
     companion object {
-        val bottomNavScreens = listOf(Dashboard, LiveMap, Camera, WasteLog, Alerts, RemoteControl)
+        val bottomNavScreens get() = listOf(Dashboard, LiveMap, Camera, WasteLog, Alerts, RemoteControl)
     }
 }
 
