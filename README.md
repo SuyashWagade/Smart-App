@@ -13,6 +13,7 @@
 
 ## Table of Contents
 
+- [Download Android App (APK)](#-download-android-app-apk)
 - [System Overview](#system-overview)
 - [System Flow](#system-flow)
 - [Monorepo Structure](#monorepo-structure)
@@ -21,8 +22,33 @@
 - [Hardware Setup](#hardware-setup)
 - [Environment Variables](#environment-variables)
 - [Default Credentials](#default-credentials)
+- [Build & Publish APK](#build--publish-apk)
 - [Contributing](#contributing)
 - [License](#license)
+
+---
+
+## 📱 Download Android App (APK)
+
+Click the button or link below on your Android phone to download the latest **MedSort** APK directly:
+
+👉 **[Download MedSort Android APK (`app-release.apk`)](https://github.com/SuyashWagade/Smart-App/releases/latest/download/app-release.apk)**
+
+### How to Install on Android
+1. Tap the **Download MedSort Android APK** link above on your mobile browser.
+2. Once downloaded, open **`app-release.apk`** from your notifications or **Downloads** folder.
+3. If prompted, tap **Settings → Allow from this source** (Enable *Install unknown apps*).
+4. Tap **Install**, then open **MedSort**.
+
+### Demo Login Credentials
+You can sign in offline in demo mode using any of these accounts (or tap a role preset on the login screen):
+
+| Role | Username | Password |
+| :--- | :--- | :--- |
+| **Admin** *(default)* | `admin` | `admin123` |
+| **Supervisor** | `supervisor` | `super123` |
+| **Handler** | `handler` | `hand123` |
+| **Auditor** | `auditor` | `audit123` |
 
 ---
 
@@ -179,6 +205,27 @@ Create a `.env` file in `backend/` (copy from `backend/.env.example`):
 | `auditor`    | `audit123`  | Auditor    | Read-only access to records, audit logs, reports |
 
 See [`docs/role-permissions.md`](docs/role-permissions.md) for the full permission matrix.
+
+---
+
+## Build & Publish APK
+
+### 1. Build the Release APK (One Command)
+```bash
+cd mobile-app/android && ./gradlew assembleRelease
+```
+The compiled APK will be generated at:
+`mobile-app/android/app/build/outputs/apk/release/app-release.apk`
+
+### 2. Publish to GitHub Releases (Activates the Download Link)
+Using GitHub CLI:
+```bash
+gh release create v1.0-demo \
+  mobile-app/android/app/build/outputs/apk/release/app-release.apk \
+  --title "MedSort Demo v1.0" \
+  --notes "Android Demo APK. Login: admin / admin123"
+```
+Or upload `app-release.apk` manually at `https://github.com/SuyashWagade/Smart-App/releases/new`. Once published, the [Download MedSort Android APK](https://github.com/SuyashWagade/Smart-App/releases/latest/download/app-release.apk) link at the top of this README will automatically download it.
 
 ---
 
