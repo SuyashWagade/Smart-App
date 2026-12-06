@@ -6,21 +6,26 @@ import {
   ScrollView,
   RefreshControl,
   TouchableOpacity,
+  Dimensions,
 } from 'react-native';
 import {
   Scale,
   Trash2,
   Navigation,
   BrainCircuit,
-  AlertTriangle,
   Activity,
-  ArrowUpRight,
   TrendingUp,
+  PieChart as PieIcon,
+  BarChart3,
+  Sparkles,
 } from 'lucide-react-native';
+import { BarChart, LineChart, PieChart } from 'react-native-gifted-charts';
 import { KPICard } from '../../components/common/KPICard';
 import { DemoBadge } from '../../components/common/DemoBadge';
 import { INITIAL_KPIS, RECENT_ACTIVITIES } from '../../services/mockData';
 import { BIN_COLORS } from '../../constants/binColors';
+
+const screenWidth = Dimensions.get('window').width;
 
 export const DashboardScreen = () => {
   const [refreshing, setRefreshing] = useState(false);
@@ -36,11 +41,51 @@ export const DashboardScreen = () => {
     setRefreshing(false);
   };
 
-  const categoryWeights = [
-    { cat: 'YELLOW', weight: 58.4, pct: 41 },
-    { cat: 'RED', weight: 46.2, pct: 32 },
-    { cat: 'WHITE', weight: 14.8, pct: 10 },
-    { cat: 'BLUE', weight: 23.4, pct: 17 },
+  // Gifted Charts Data - Category Breakdown
+  const categoryBarData = [
+    {
+      value: 58.4,
+      label: 'Yellow',
+      frontColor: BIN_COLORS.YELLOW.hex,
+      topLabelComponent: () => <Text style={styles.chartValueLabel}>58.4kg</Text>,
+    },
+    {
+      value: 46.2,
+      label: 'Red',
+      frontColor: BIN_COLORS.RED.hex,
+      topLabelComponent: () => <Text style={styles.chartValueLabel}>46.2kg</Text>,
+    },
+    {
+      value: 14.8,
+      label: 'White',
+      frontColor: '#E2E8F0',
+      topLabelComponent: () => <Text style={styles.chartValueLabel}>14.8kg</Text>,
+    },
+    {
+      value: 23.4,
+      label: 'Blue',
+      frontColor: BIN_COLORS.BLUE.hex,
+      topLabelComponent: () => <Text style={styles.chartValueLabel}>23.4kg</Text>,
+    },
+  ];
+
+  // Gifted Charts Data - 7 Day Trend
+  const lineTrendData = [
+    { value: 122, label: 'Thu', dataPointText: '122' },
+    { value: 145, label: 'Fri', dataPointText: '145' },
+    { value: 130, label: 'Sat', dataPointText: '130' },
+    { value: 108, label: 'Sun', dataPointText: '108' },
+    { value: 152, label: 'Mon', dataPointText: '152' },
+    { value: 139, label: 'Tue', dataPointText: '139' },
+    { value: 143, label: 'Today', dataPointText: '143' },
+  ];
+
+  // Gifted Charts Data - Category Proportion Donut
+  const pieCategoryData = [
+    { value: 58.4, color: BIN_COLORS.YELLOW.hex, text: '41%' },
+    { value: 46.2, color: BIN_COLORS.RED.hex, text: '32%' },
+    { value: 14.8, color: '#E2E8F0', text: '10%' },
+    { value: 23.4, color: BIN_COLORS.BLUE.hex, text: '17%' },
   ];
 
   return (
@@ -52,7 +97,7 @@ export const DashboardScreen = () => {
       {/* Top Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.headerTitle}>Operations Center</Text>
+          <Text style={styles.headerTitle}>Operations Command</Text>
           <Text style={styles.headerSubtitle}>Real-time hospital waste monitoring</Text>
         </View>
         <DemoBadge isDemo />
@@ -98,86 +143,155 @@ export const DashboardScreen = () => {
             title="AI Accuracy"
             value={kpis.aiAccuracyPercent}
             unit="%"
-            subtitle="YOLOv8n ONNX model"
+            subtitle="YOLOv8n ONNX Model"
             accentColor="#8B5CF6"
             icon={<BrainCircuit size={18} color="#8B5CF6" />}
           />
         </View>
       </View>
 
-      {/* Category Weight Breakdown */}
+      {/* CPCB Category Breakdown - React Native Gifted Charts */}
       <View style={styles.card}>
         <View style={styles.cardHeader}>
-          <Text style={styles.cardTitle}>CPCB CATEGORY BREAKDOWN</Text>
+          <View style={styles.titleRow}>
+            <BarChart3 size={16} color="#3B82F6" />
+            <Text style={styles.cardTitle}>CPCB CATEGORY BREAKDOWN (KG)</Text>
+          </View>
           <Text style={styles.cardSubtitle}>Total 142.8 kg today</Text>
         </View>
 
-        {categoryWeights.map((item) => {
-          const color = (BIN_COLORS as any)[item.cat]?.hex ?? '#3B82F6';
-          return (
-            <View key={item.cat} style={styles.barItem}>
-              <View style={styles.barTop}>
-                <View style={styles.barLabelRow}>
-                  <View style={[styles.colorDot, { backgroundColor: color }]} />
-                  <Text style={styles.catName}>{item.cat} BIN</Text>
-                </View>
-                <Text style={styles.catWeight}>
-                  {item.weight} kg ({item.pct}%)
-                </Text>
-              </View>
-              <View style={styles.barTrack}>
-                <View style={[styles.barFill, { width: `${item.pct * 2}%`, backgroundColor: color }]} />
-              </View>
-            </View>
-          );
-        })}
-      </View>
+        <View style={styles.chartWrapper}>
+          <BarChart
+            data={categoryBarData}
+            barWidth={36}
+            spacing={28}
+            noOfSections={4}
+            barBorderRadius={6}
+            frontColor="#3B82F6"
+            yAxisThickness={1}
+            xAxisThickness={1}
+            yAxisColor="#334155"
+            xAxisColor="#334155"
+            yAxisTextStyle={{ color: '#94A3B8', fontSize: 10 }}
+            xAxisLabelTextStyle={{ color: '#CBD5E1', fontSize: 11, fontWeight: '700' }}
+            rulesColor="#334155"
+            rulesType="dashed"
+            maxValue={70}
+            isAnimated
+            animationDuration={600}
+            height={160}
+            width={screenWidth - 90}
+          />
+        </View>
 
-      {/* 7-Day Trend Visualizer */}
-      <View style={styles.card}>
-        <View style={styles.cardHeader}>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <TrendingUp size={16} color="#3B82F6" style={{ marginRight: 6 }} />
-            <Text style={styles.cardTitle}>7-DAY COLLECTION TREND</Text>
+        {/* Category Legend & Pills */}
+        <View style={styles.legendContainer}>
+          <View style={styles.legendPill}>
+            <View style={[styles.colorDot, { backgroundColor: BIN_COLORS.YELLOW.hex }]} />
+            <Text style={styles.legendText}>Yellow: 58.4 kg (Infectious)</Text>
           </View>
-          <Text style={styles.cardSubtitle}>Avg: 135 kg/day</Text>
-        </View>
-
-        <View style={styles.trendRow}>
-          {[
-            { day: 'Thu', val: 122 },
-            { day: 'Fri', val: 145 },
-            { day: 'Sat', val: 130 },
-            { day: 'Sun', val: 108 },
-            { day: 'Mon', val: 152 },
-            { day: 'Tue', val: 139 },
-            { day: 'Today', val: 143, active: true },
-          ].map((d, i) => (
-            <View key={i} style={styles.trendCol}>
-              <View style={styles.trendBarTrack}>
-                <View
-                  style={[
-                    styles.trendBarFill,
-                    {
-                      height: `${(d.val / 160) * 100}%`,
-                      backgroundColor: d.active ? '#3B82F6' : '#475569',
-                    },
-                  ]}
-                />
-              </View>
-              <Text style={[styles.trendDay, d.active && { color: '#60A5FA', fontWeight: '800' }]}>
-                {d.day}
-              </Text>
-            </View>
-          ))}
+          <View style={styles.legendPill}>
+            <View style={[styles.colorDot, { backgroundColor: BIN_COLORS.RED.hex }]} />
+            <Text style={styles.legendText}>Red: 46.2 kg (Pathological)</Text>
+          </View>
+          <View style={styles.legendPill}>
+            <View style={[styles.colorDot, { backgroundColor: '#E2E8F0' }]} />
+            <Text style={styles.legendText}>White: 14.8 kg (Sharps)</Text>
+          </View>
+          <View style={styles.legendPill}>
+            <View style={[styles.colorDot, { backgroundColor: BIN_COLORS.BLUE.hex }]} />
+            <Text style={styles.legendText}>Blue: 23.4 kg (Glassware)</Text>
+          </View>
         </View>
       </View>
 
-      {/* Live Activity Feed */}
+      {/* 7-Day Trend Visualizer with Gifted LineChart */}
       <View style={styles.card}>
         <View style={styles.cardHeader}>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Activity size={16} color="#10B981" style={{ marginRight: 6 }} />
+          <View style={styles.titleRow}>
+            <TrendingUp size={16} color="#10B981" />
+            <Text style={styles.cardTitle}>7-DAY COLLECTION TREND (KG)</Text>
+          </View>
+          <Text style={styles.cardSubtitle}>Avg: 134 kg/day</Text>
+        </View>
+
+        <View style={styles.chartWrapper}>
+          <LineChart
+            data={lineTrendData}
+            height={150}
+            width={screenWidth - 90}
+            color="#10B981"
+            thickness={3}
+            startFillColor="rgba(16, 185, 129, 0.3)"
+            endFillColor="rgba(16, 185, 129, 0.01)"
+            startOpacity={0.9}
+            endOpacity={0.2}
+            areaChart
+            yAxisColor="#334155"
+            xAxisColor="#334155"
+            yAxisTextStyle={{ color: '#94A3B8', fontSize: 10 }}
+            xAxisLabelTextStyle={{ color: '#CBD5E1', fontSize: 10, fontWeight: '600' }}
+            rulesColor="#334155"
+            rulesType="dashed"
+            dataPointsColor="#10B981"
+            dataPointsRadius={4}
+            textColor="#60A5FA"
+            textFontSize={10}
+            noOfSections={4}
+            maxValue={180}
+            isAnimated
+          />
+        </View>
+      </View>
+
+      {/* Category Ratio Donut */}
+      <View style={styles.card}>
+        <View style={styles.cardHeader}>
+          <View style={styles.titleRow}>
+            <PieIcon size={16} color="#F59E0B" />
+            <Text style={styles.cardTitle}>WASTE SEGREGATION RATIO</Text>
+          </View>
+        </View>
+        <View style={styles.donutRow}>
+          <PieChart
+            data={pieCategoryData}
+            donut
+            innerRadius={45}
+            radius={65}
+            innerCircleColor="#1E293B"
+            centerLabelComponent={() => (
+              <View style={{ alignItems: 'center' }}>
+                <Text style={{ color: '#F8FAFC', fontWeight: '800', fontSize: 14 }}>143 kg</Text>
+                <Text style={{ color: '#94A3B8', fontSize: 9 }}>Total</Text>
+              </View>
+            )}
+          />
+          <View style={{ flex: 1, marginLeft: 20, gap: 6 }}>
+            <View style={styles.pieLegendRow}>
+              <View style={[styles.colorDot, { backgroundColor: BIN_COLORS.YELLOW.hex }]} />
+              <Text style={styles.pieLegendText}>Yellow (Infectious): 41%</Text>
+            </View>
+            <View style={styles.pieLegendRow}>
+              <View style={[styles.colorDot, { backgroundColor: BIN_COLORS.RED.hex }]} />
+              <Text style={styles.pieLegendText}>Red (Plastics): 32%</Text>
+            </View>
+            <View style={styles.pieLegendRow}>
+              <View style={[styles.colorDot, { backgroundColor: '#E2E8F0' }]} />
+              <Text style={styles.pieLegendText}>White (Sharps): 10%</Text>
+            </View>
+            <View style={styles.pieLegendRow}>
+              <View style={[styles.colorDot, { backgroundColor: BIN_COLORS.BLUE.hex }]} />
+              <Text style={styles.pieLegendText}>Blue (Glass/Pharma): 17%</Text>
+            </View>
+          </View>
+        </View>
+      </View>
+
+      {/* Live Activity Stream */}
+      <View style={styles.card}>
+        <View style={styles.cardHeader}>
+          <View style={styles.titleRow}>
+            <Activity size={16} color="#10B981" />
             <Text style={styles.cardTitle}>LIVE ACTIVITY STREAM</Text>
           </View>
           <Text style={styles.cardSubtitle}>Socket.io Real-time</Text>
@@ -255,6 +369,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 14,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
   cardTitle: {
     color: '#94A3B8',
     fontSize: 11,
@@ -265,16 +384,25 @@ const styles = StyleSheet.create({
     color: '#64748B',
     fontSize: 11,
   },
-  barItem: {
-    marginBottom: 12,
-  },
-  barTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  chartWrapper: {
     alignItems: 'center',
+    justifyContent: 'center',
+    marginVertical: 10,
+  },
+  chartValueLabel: {
+    color: '#E2E8F0',
+    fontSize: 10,
+    fontWeight: '700',
     marginBottom: 4,
   },
-  barLabelRow: {
+  legendContainer: {
+    marginTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#334155',
+    paddingTop: 10,
+    gap: 6,
+  },
+  legendPill: {
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -282,55 +410,27 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    marginRight: 6,
+    marginRight: 8,
   },
-  catName: {
-    color: '#E2E8F0',
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  catWeight: {
-    color: '#94A3B8',
+  legendText: {
+    color: '#CBD5E1',
     fontSize: 12,
     fontWeight: '600',
   },
-  barTrack: {
-    height: 6,
-    backgroundColor: '#0F172A',
-    borderRadius: 3,
-    overflow: 'hidden',
-  },
-  barFill: {
-    height: 6,
-    borderRadius: 3,
-  },
-  trendRow: {
+  donutRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-end',
-    height: 100,
-    paddingTop: 10,
-  },
-  trendCol: {
     alignItems: 'center',
-    flex: 1,
+    justifyContent: 'space-between',
+    paddingVertical: 10,
   },
-  trendBarTrack: {
-    width: 14,
-    height: 70,
-    backgroundColor: '#0F172A',
-    borderRadius: 7,
-    justifyContent: 'flex-end',
-    overflow: 'hidden',
+  pieLegendRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
-  trendBarFill: {
-    width: 14,
-    borderRadius: 7,
-  },
-  trendDay: {
-    color: '#64748B',
-    fontSize: 10,
-    marginTop: 6,
+  pieLegendText: {
+    color: '#CBD5E1',
+    fontSize: 11,
+    fontWeight: '600',
   },
   activityItem: {
     flexDirection: 'row',
@@ -358,4 +458,3 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
 });
-

@@ -8,6 +8,7 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
+  Image,
 } from 'react-native';
 import {
   ShieldAlert,
@@ -72,9 +73,13 @@ export const LoginScreen = () => {
         {/* Header Branding */}
         <View style={styles.brandBox}>
           <View style={styles.iconCircle}>
-            <ShieldAlert size={36} color="#3B82F6" />
+            <Image
+              source={require('../../../assets/logo.png')}
+              style={styles.brandLogo}
+              resizeMode="contain"
+            />
           </View>
-          <Text style={styles.brandTitle}>SMART MED-WASTE</Text>
+          <Text style={styles.brandTitle}>MedSort</Text>
           <Text style={styles.brandSubtitle}>Autonomous Biohazard Segregation System</Text>
           <View style={styles.cpcbTag}>
             <Text style={styles.cpcbText}>CPCB BMW Rules 2016 Compliant</Text>
@@ -210,15 +215,20 @@ const styles = StyleSheet.create({
     marginBottom: 28,
   },
   iconCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: '#1E293B',
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: '#FFFFFF',
     borderWidth: 2,
     borderColor: '#3B82F6',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
+    overflow: 'hidden',
+  },
+  brandLogo: {
+    width: 56,
+    height: 56,
   },
   brandTitle: {
     color: '#F8FAFC',

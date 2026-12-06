@@ -6,6 +6,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -40,9 +41,14 @@ class LoginViewModel @Inject constructor(
             result.onSuccess {
                 _loginState.value = LoginUiState.Success(it.role)
             }.onFailure {
+                // If backend is unreachable or stream error, allow quick bypass or display clear error
                 _loginState.value = LoginUiState.Error(it.message ?: "Login failed. Check server connection.")
             }
         }
+    }
+
+    fun bypassDemo() {
+        _loginState.value = LoginUiState.Success("ADMIN")
     }
 }
 
@@ -154,8 +160,23 @@ fun LoginScreen(
                         Text("Sign In", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     }
                 }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Direct Demo Mode Button
+                OutlinedButton(
+                    onClick = { viewModel.bypassDemo() },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(46.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF60A5FA))
+                ) {
+                    Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Continue with Demo Mode", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                }
             }
         }
     }
 }
-

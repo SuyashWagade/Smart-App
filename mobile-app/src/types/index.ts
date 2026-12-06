@@ -1,4 +1,149 @@
-// ─── Auth ───────────────────────────────────────────────────────────────────
+import { WasteCategoryId } from '../constants/wasteCategories';
+
+export type AppDataMode = 'DEMO' | 'LIVE';
+
+export type RobotOperatingMode =
+  | 'AUTO'
+  | 'MANUAL'
+  | 'IDLE'
+  | 'RETURNING'
+  | 'EMERGENCY_STOP';
+
+export interface RobotCoordinate {
+  lat: number;
+  lng: number;
+  accuracyMeters: number | null;
+  headingDeg: number;
+  speedMps: number;
+  indoorZone: string;
+  timestamp: string;
+}
+
+export interface MissionStatus {
+  id: string;
+  name: string;
+  targetWard: string;
+  progressPct: number;
+  waypointsCompleted: number;
+  waypointsTotal: number;
+  etaMinutes: number;
+  status: 'ACTIVE' | 'PAUSED' | 'COMPLETED' | 'INTERRUPTED';
+}
+
+export interface BinLevel {
+  category: WasteCategoryId;
+  fillPct: number;
+  weightKg: number;
+  maxCapacityKg: number;
+  status: 'OK' | 'WARNING' | 'FULL' | 'SENSOR_FAULT';
+  lastUpdated: string;
+}
+
+export interface SensorReading {
+  id: string;
+  name: string;
+  type: 'ESP32_CAM' | 'ULTRASONIC' | 'LOAD_CELL' | 'GPS' | 'LIDAR';
+  status: 'OK' | 'WARN' | 'FAULT' | 'OFFLINE';
+  reading: string;
+  lastUpdated: string;
+}
+
+export interface RobotTelemetry {
+  robotId: string;
+  robotName: string;
+  online: boolean;
+  mode: RobotOperatingMode;
+  batteryPct: number;
+  isCharging: boolean;
+  location: RobotCoordinate | null;
+  recentPath: { lat: number; lng: number }[];
+  mission: MissionStatus | null;
+  obstacleDetected: boolean;
+  obstacleDistanceCm: number | null;
+  collectedTodayKg: number;
+  totalWeightKg: number;
+  lastCommTime: string;
+}
+
+export interface DetectionBoundingBox {
+  xPct: number;
+  yPct: number;
+  widthPct: number;
+  heightPct: number;
+}
+
+export interface DetectionEvent {
+  id: string;
+  itemName: string;
+  suggestedCategory: WasteCategoryId;
+  finalCategory: WasteCategoryId;
+  confidence: number;
+  timestamp: string;
+  status: 'PENDING_REVIEW' | 'APPROVED' | 'OVERRIDDEN' | 'REJECTED';
+  ruleValidationNote: string;
+  boundingBox: DetectionBoundingBox;
+  source: 'ESP32_CAM' | 'EDGE_AI';
+}
+
+export interface WasteLogRecord {
+  id: string;
+  category: WasteCategoryId;
+  weightKg: number;
+  timestamp: string;
+  location: string;
+  confidence: number;
+  status: 'VERIFIED' | 'MANUAL_OVERRIDE' | 'FLAGGED';
+  handler: string;
+}
+
+export type AlertType =
+  | 'LOW_BATTERY'
+  | 'BIN_FULL'
+  | 'OBSTACLE'
+  | 'ROBOT_OFFLINE'
+  | 'CAMERA_DISCONNECTED'
+  | 'SENSOR_FAILURE'
+  | 'MISSION_INTERRUPTED'
+  | 'EMERGENCY_STOP';
+
+export type AlertSeverity = 'CRITICAL' | 'WARNING' | 'INFO' | 'HIGH' | 'MEDIUM';
+
+export interface RobotAlert {
+  id: string;
+  type: AlertType;
+  severity: AlertSeverity;
+  title: string;
+  description: string;
+  timestamp: string;
+  acknowledged: boolean;
+  resolved: boolean;
+  actionLabel?: string;
+}
+
+export type CommandAckStatus = 'SENT' | 'ACKNOWLEDGED' | 'REJECTED' | 'TIMEOUT';
+
+export interface CommandAck {
+  id: string;
+  command: string;
+  detail?: string;
+  status: CommandAckStatus;
+  timestamp: string;
+}
+
+export interface CollectionPoint {
+  id: string;
+  name: string;
+  ward: string;
+  lat: number;
+  lng: number;
+  binSummary: string;
+  priority: 'HIGH' | 'NORMAL';
+}
+
+// ─── Legacy Compatibility Types (used by archived screens) ───────────────────
+export type BinCategory = WasteCategoryId;
+export type TaskStatus = 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+
 export interface AuthUser {
   id: string;
   username: string;
@@ -6,12 +151,7 @@ export interface AuthUser {
   name: string;
   email?: string;
   token: string;
-  refreshToken?: string;
 }
-
-// ─── Bin ────────────────────────────────────────────────────────────────────
-export type BinCategory = 'YELLOW' | 'RED' | 'WHITE' | 'BLUE';
-export type BinStatus = 'OK' | 'FULL' | 'MAINTENANCE';
 
 export interface Bin {
   id: string;
@@ -20,62 +160,23 @@ export interface Bin {
   category: BinCategory;
   fillPercent: number;
   weightKg: number;
-  status: BinStatus;
+  status: 'OK' | 'FULL' | 'MAINTENANCE';
   lastEmptied: string | null;
   location: string;
   updatedAt: string;
-}
-
-// ─── Vehicle ────────────────────────────────────────────────────────────────
-export type VehicleMode = 'AUTO' | 'MANUAL' | 'IDLE' | 'RETURNING' | 'EMERGENCY_STOP';
-
-export interface VehicleLocation {
-  lat: number;
-  lng: number;
-  speed: number;
-  heading: number;
-  timestamp: string;
 }
 
 export interface Vehicle {
   id: string;
   name: string;
   batteryPercent: number;
-  mode: VehicleMode;
+  mode: RobotOperatingMode;
   sensorHealth: 'OK' | 'DEGRADED' | 'FAULT';
-  location: VehicleLocation | null;
-  trail: VehicleLocation[];
+  location: { lat: number; lng: number; speed: number; heading: number; timestamp: string } | null;
+  trail: { lat: number; lng: number; speed: number; heading: number; timestamp: string }[];
   online: boolean;
   updatedAt: string;
 }
-
-// ─── Device ─────────────────────────────────────────────────────────────────
-export interface Device {
-  id: string;
-  name: string;
-  type: 'ESP32_CAM' | 'ULTRASONIC' | 'LOAD_CELL' | 'GPS' | 'RFID';
-  online: boolean;
-  lastSeen: string;
-  batteryPercent: number | null;
-  metadata?: Record<string, unknown>;
-}
-
-// ─── Detection ──────────────────────────────────────────────────────────────
-export interface Detection {
-  id: string;
-  vehicleId: string;
-  imageUrl: string | null;
-  detectedClass: BinCategory;
-  confidence: number;
-  binColor: BinCategory;
-  requiresReview: boolean;
-  overrideClass: BinCategory | null;
-  approvedAt: string | null;
-  createdAt: string;
-}
-
-// ─── CollectionTask ─────────────────────────────────────────────────────────
-export type TaskStatus = 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
 
 export interface CollectionTask {
   id: string;
@@ -91,7 +192,6 @@ export interface CollectionTask {
   completedAt: string | null;
 }
 
-// ─── WasteRecord ────────────────────────────────────────────────────────────
 export interface WasteRecord {
   id: string;
   category: BinCategory;
@@ -103,22 +203,17 @@ export interface WasteRecord {
   createdAt: string;
 }
 
-// ─── Alert ──────────────────────────────────────────────────────────────────
-export type AlertSeverity = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'INFO';
-export type AlertStatus = 'OPEN' | 'ACKNOWLEDGED' | 'RESOLVED';
-
 export interface Alert {
   id: string;
   message: string;
   severity: AlertSeverity;
   source: string;
-  status: AlertStatus;
+  status: 'OPEN' | 'ACKNOWLEDGED' | 'RESOLVED';
   createdAt: string;
   acknowledgedAt: string | null;
   resolvedAt: string | null;
 }
 
-// ─── AuditLog ───────────────────────────────────────────────────────────────
 export interface AuditLog {
   id: string;
   action: string;
@@ -130,26 +225,16 @@ export interface AuditLog {
   createdAt: string;
 }
 
-// ─── Report ─────────────────────────────────────────────────────────────────
-export interface Report {
+export interface Device {
   id: string;
-  type: 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'CUSTOM';
-  generatedAt: string;
-  fromDate: string;
-  toDate: string;
-  ward: string | null;
-  fileUrl: string | null;
+  name: string;
+  type: 'ESP32_CAM' | 'ULTRASONIC' | 'LOAD_CELL' | 'GPS' | 'RFID';
+  online: boolean;
+  lastSeen: string;
+  batteryPercent: number | null;
+  metadata?: Record<string, unknown>;
 }
 
-// ─── Analytics ──────────────────────────────────────────────────────────────
-export interface AnalyticsSummary {
-  totalWeightKg: number;
-  byCategory: Record<BinCategory, number>;
-  dailyTrend: { date: string; weightKg: number }[];
-  byWard: { ward: string; weightKg: number }[];
-}
-
-// ─── Dashboard KPIs ─────────────────────────────────────────────────────────
 export interface DashboardKPIs {
   collectedTodayKg: number;
   binsNearFullCount: number;
@@ -158,23 +243,10 @@ export interface DashboardKPIs {
   openAlertsCount: number;
 }
 
-// ─── Activity ───────────────────────────────────────────────────────────────
 export interface ActivityEvent {
   id: string;
   type: string;
   message: string;
   timestamp: string;
   severity?: AlertSeverity;
-}
-
-// ─── API Response ────────────────────────────────────────────────────────────
-export interface ApiResponse<T> {
-  success: boolean;
-  data: T;
-  error?: string;
-  meta?: {
-    page?: number;
-    limit?: number;
-    total?: number;
-  };
 }

@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Smart MedWaste",
-    "slug": "smart-medwaste",
+    "name": "MedSort",
+    "slug": "medsort",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -24,7 +24,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#111827"
+        "backgroundColor": "#FFFFFF"
       },
       "package": "com.smartmedwaste.mobile",
       "permissions": [
@@ -45,7 +45,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow Smart MedWaste to access your camera."
+          "cameraPermission": "Allow MedSort to access your camera."
         }
       ],
       [

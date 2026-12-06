@@ -1,67 +1,90 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { LayoutDashboard, Activity, Scan, Navigation as NavIcon } from 'lucide-react-native';
-import { DashboardScreen } from '../screens/dashboard/DashboardScreen';
-import { MonitorScreen } from '../screens/monitor/MonitorScreen';
-import { AISegregationScreen } from '../screens/ai/AISegregationScreen';
-import { MapScreen } from '../screens/map/MapScreen';
+import {
+  LayoutDashboard,
+  MapPin,
+  ScanLine,
+  ClipboardList,
+  Gamepad2,
+} from 'lucide-react-native';
+import { theme } from '../theme';
+import { OverviewScreen } from '../screens/OverviewScreen';
+import { LiveMapScreen } from '../screens/LiveMapScreen';
+import { AIScannerScreen } from '../screens/AIScannerScreen';
+import { WasteLogsScreen } from '../screens/WasteLogsScreen';
+import { ControlsScreen } from '../screens/ControlsScreen';
 
 const Tab = createBottomTabNavigator();
 
-export const BottomTabNavigator = () => {
+export const BottomTabNavigator: React.FC = () => {
   return (
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: '#0F172A',
-          borderTopColor: '#334155',
+          backgroundColor: theme.colors.surface,
+          borderTopColor: theme.colors.border,
           borderTopWidth: 1,
-          height: 60,
+          height: 64,
           paddingBottom: 8,
           paddingTop: 6,
         },
-        tabBarActiveTintColor: '#3B82F6',
-        tabBarInactiveTintColor: '#64748B',
+        tabBarActiveTintColor: theme.colors.primary,
+        tabBarInactiveTintColor: theme.colors.textMuted,
         tabBarLabelStyle: {
-          fontSize: 10,
+          fontSize: 11,
           fontWeight: '700',
         },
       }}
     >
       <Tab.Screen
-        name="Dashboard"
-        component={DashboardScreen}
+        name="Overview"
+        component={OverviewScreen}
         options={{
-          tabBarLabel: 'Dashboard',
-          tabBarIcon: ({ color, size }) => <LayoutDashboard size={size ?? 20} color={color} />,
+          tabBarLabel: 'Overview',
+          tabBarIcon: ({ color, size }) => (
+            <LayoutDashboard size={size ?? 20} color={color} />
+          ),
         }}
       />
       <Tab.Screen
-        name="Monitor"
-        component={MonitorScreen}
+        name="LiveMap"
+        component={LiveMapScreen}
         options={{
-          tabBarLabel: 'Live Bins',
-          tabBarIcon: ({ color, size }) => <Activity size={size ?? 20} color={color} />,
+          tabBarLabel: 'Live Map',
+          tabBarIcon: ({ color, size }) => <MapPin size={size ?? 20} color={color} />,
         }}
       />
       <Tab.Screen
-        name="AISegregation"
-        component={AISegregationScreen}
+        name="AIScanner"
+        component={AIScannerScreen}
         options={{
           tabBarLabel: 'AI Scanner',
-          tabBarIcon: ({ color, size }) => <Scan size={size ?? 20} color={color} />,
+          tabBarIcon: ({ color, size }) => (
+            <ScanLine size={size ?? 20} color={color} />
+          ),
         }}
       />
       <Tab.Screen
-        name="Map"
-        component={MapScreen}
+        name="WasteLogs"
+        component={WasteLogsScreen}
         options={{
-          tabBarLabel: 'GPS Fleet',
-          tabBarIcon: ({ color, size }) => <NavIcon size={size ?? 20} color={color} />,
+          tabBarLabel: 'Waste Logs',
+          tabBarIcon: ({ color, size }) => (
+            <ClipboardList size={size ?? 20} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Controls"
+        component={ControlsScreen}
+        options={{
+          tabBarLabel: 'Controls',
+          tabBarIcon: ({ color, size }) => (
+            <Gamepad2 size={size ?? 20} color={color} />
+          ),
         }}
       />
     </Tab.Navigator>
   );
 };
-
